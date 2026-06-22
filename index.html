@@ -236,6 +236,69 @@
     }
     .links svg { width: 20px; height: 20px; }
 
+    /* ---- Avatar photo (replaces the "SA" initials) ---- */
+    .avatar img {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 18%;   /* nudge crop toward the face */
+      display: block;
+    }
+
+    /* ============================================================
+       HERO STAGE  — glass card + full-body cutout, side by side
+       ============================================================ */
+    .stage {
+      position: relative; z-index: 1;
+      display: flex;
+      align-items: flex-end;            /* card + figure share a baseline */
+      justify-content: center;
+      gap: clamp(0px, 1.5vw, 20px);
+      max-width: 980px;
+    }
+    .stage .card { flex: 0 0 auto; z-index: 2; }   /* card sits above figure */
+
+    .hero-figure {
+      flex: 0 0 auto;
+      align-self: flex-end;
+      margin-left: -36px;               /* overlap the card edge for depth */
+      z-index: 1;
+      pointer-events: none;             /* clicks fall through to the page */
+      opacity: 0;
+      animation: figIn 0.8s cubic-bezier(.2,.8,.2,1) 0.25s forwards;
+    }
+    .hero-figure img {
+      height: min(86vh, 720px);
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 28px 38px rgba(0,0,0,0.55));
+      animation: float 6.5s ease-in-out infinite;
+    }
+    @keyframes figIn {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-12px); }
+    }
+
+    /* Narrow screens: the figure becomes a faded backdrop behind the card,
+       so the text stays readable and you still appear on the page.
+       (Tweak `opacity` below, or set `display:none` to hide on mobile.) */
+    @media (max-width: 820px) {
+      /* `display:contents` removes the stage from layout, so the card centers
+         exactly like the original single-card design — no width hacks needed. */
+      .stage { display: contents; }
+      .hero-figure {
+        position: fixed; right: -8%; bottom: 0;
+        margin-left: 0; z-index: 0;
+        opacity: 0.12;
+        animation: none;
+      }
+      .hero-figure img { height: 82vh; filter: none; animation: none; }
+    }
+
     /* ============================================================
        ACCESSIBILITY  — respect users who disable motion
        ============================================================ */
@@ -256,9 +319,15 @@
   <div class="blob b2"></div>
   <div class="blob b3"></div>
 
-  <!-- profile card -->
+  <!-- hero stage: glass card + full-body cutout -->
+  <div class="stage">
   <main class="card" id="card">
-    <div class="avatar" aria-hidden="true">SA</div>
+    <div class="avatar">
+      <picture>
+        <source srcset="assets/azam-face.webp" type="image/webp" />
+        <img src="assets/azam-face.png" alt="Portrait of Syed Ahmad Azamuddin" />
+      </picture>
+    </div>
 
     <h1>Syed Ahmad Azamuddin<br>Bin Syed Amran</h1>
 
@@ -284,6 +353,13 @@
       </a>
     </nav>
   </main>
+
+  <!-- full-body cutout standing beside the card (transparent WebP, PNG fallback) -->
+  <picture class="hero-figure">
+    <source srcset="assets/azam.webp" type="image/webp" />
+    <img src="assets/azam.png" alt="Syed Ahmad Azamuddin standing with arms crossed in team polo" />
+  </picture>
+  </div>
 
   <script>
     /* ===========================================================
